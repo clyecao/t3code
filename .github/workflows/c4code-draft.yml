@@ -1,0 +1,61 @@
+name: Copy c4code packages to a release draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Run ID of c4code packages
+        type: string
+        required: true
+      tag:
+        description: Existing draft tag (vX.Y.Z)
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  upload:
+    if: github.repository == 'clyecao/t3code' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BUILD: ${{ inputs.build }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Match the build to the unpublished release
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^[0-9]+$ && "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh api "repos/$GH_REPO/actions/runs/$BUILD" > build.json
+          jq -e '.event == "workflow_dispatch" and .head_branch == "main" and .path == ".github/workflows/c4code.yml" and .head_repository.full_name == env.GH_REPO' build.json
+          gh release view "$TAG" --json isDraft,targetCommitish,assets > draft.json
+          jq -e --arg sha "$(jq -r .head_sha build.json)" '.isDraft and .targetCommitish == $sha' draft.json
+
+      # Keep signing local. Upload the merged updater manifests and checksums separately.
+      - name: Copy completed native packages
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$BUILD/artifacts?per_page=100" --jq '.artifacts[].name' > packages.txt
+          while read -r name; do
+            [[ "$name" =~ ^(desktop-(linux|win|mac)-(arm64|x64)|cli-(linux|win|mac)-(arm64|x64)|mobile-ios)$ ]] || continue
+            gh run download "$BUILD" --name "$name" --dir "$name"
+            for file in "$name"/*; do
+              [[ -f "$file" && ! -L "$file" ]] || continue
+              asset=${file##*/}
+              case "$asset" in
+                c4code-*.exe|c4code-*.dmg|c4code-*.deb|c4code-*.zip|c4code-*.AppImage|c4code-*.blockmap|c4code-*-ios-unsigned.ipa|t3-*.tar.gz|t3-*.zip) ;;
+                *) continue ;;
+              esac
+              if jq -e --arg asset "$asset" '.assets | any(.name == $asset)' draft.json > /dev/null; then
+                echo "Already attached: $asset"
+                continue
+              fi
+              sha256sum "$file"
+              [[ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" == true ]]
+              gh release upload "$TAG" "$file"
+            done
+          done < packages.txt
