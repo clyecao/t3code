@@ -36,6 +36,10 @@ on:
       AZURE_TRUSTED_SIGNING_PUBLISHER_NAME:
         required: false
     inputs:
+      skip_build:
+        required: false
+        default: false
+        type: boolean
       label:
         required: true
         type: string
@@ -123,6 +127,7 @@ permissions:
 
 jobs:
   build:
+    if: ${{ !inputs.skip_build }}
     name: Build ${{ inputs.label }}
     runs-on: ${{ inputs.runner }}
     # Windows waits for the Linux CLI archive inside its own budget (see
@@ -374,7 +379,7 @@ jobs:
           # The executable bundles the server again, so it needs the same stamp
           # as release.yml's JS bundle.
           T3CODE_RELEASE_CHANNEL: ${{ (github.repository == 'pingdotgg/t3code' || github.repository == 'clyecao/t3code') && inputs.release_channel || 'dev' }}
-        run: node apps/server/scripts/cli.ts build-exe --verbose ${{ inputs.platform == 'win' && format('--target win-{0}', inputs.arch) || '' }}
+        run: node apps/server/scripts/cli.ts build-exe --verbose ${{ inputs.platform == 'win' && format('--target win-{0}', inputs.arch) || (inputs.platform == 'mac' && inputs.arch == 'arm64' && runner.arch == 'X64' && '--target darwin-arm64' || '') }}
 
       - name: Import macOS signing certificate for the CLI archive
         if: inputs.cli_archive && inputs.platform == 'mac'
@@ -473,7 +478,8 @@ jobs:
             ${extra_args[@]+"${extra_args[@]}"}
 
       - name: Smoke-test CLI archive
-        if: inputs.cli_archive && inputs.verify_runner == ''
+        # A macOS Intel host can package the Apple Silicon archive but cannot execute it.
+        if: inputs.cli_archive && inputs.verify_runner == '' && !(inputs.platform == 'mac' && inputs.arch == 'arm64' && runner.arch == 'X64')
         shell: bash
         run: node scripts/smoke-cli-archive.ts --archive release-cli/* --expect-version "${{ inputs.version }}"
 

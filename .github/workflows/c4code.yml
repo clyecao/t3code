@@ -2,6 +2,11 @@ name: c4code packages
 
 on:
   workflow_dispatch:
+    inputs:
+      apple_release:
+        description: Retry macOS and iOS from an existing release tag on Intel runners
+        type: string
+        required: false
 
 permissions:
   actions: read
@@ -20,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: ${{ inputs.apple_release || github.sha }}
           persist-credentials: false
           sparse-checkout: |
             /*
@@ -125,14 +131,15 @@ jobs:
       label: ${{ format('{0} {1}', matrix.platform == 'linux' && 'Linux' || matrix.platform, matrix.arch) }}
       platform: ${{ matrix.platform }}
       arch: ${{ matrix.arch }}
-      runner: ${{ matrix.runner }}
+      runner: ${{ inputs.apple_release && matrix.platform == 'mac' && 'macos-15-intel' || matrix.runner }}
+      skip_build: ${{ inputs.apple_release != '' && matrix.platform != 'mac' }}
       rust_target: ${{ matrix.rust }}
       resource_key: ${{ matrix.key }}
       target: ${{ matrix.target }}
       verify_runner: ${{ matrix.verify || '' }}
       cli_archive: ${{ matrix.key != 'darwin-x64' }}
       version: ${{ needs.bundle.outputs.version }}
-      ref: ${{ github.sha }}
+      ref: ${{ inputs.apple_release || github.sha }}
       release_channel: stable
       clerk_publishable_key: ${{ needs.bundle.outputs.clerk }}
       clerk_jwt_template: ${{ needs.bundle.outputs.jwt }}
@@ -144,10 +151,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: android, runner: ubuntu-24.04 }
-          - { os: ios, runner: macos-26 }
-    runs-on: ${{ matrix.runner }}
+        os: ${{ fromJSON(inputs.apple_release && '["ios"]' || '["android","ios"]') }}
+    runs-on: ${{ matrix.os == 'android' && 'ubuntu-24.04' || (inputs.apple_release && 'macos-26-intel' || 'macos-26') }}
     env:
       APP_VARIANT: production
       EXPO_NO_TELEMETRY: "1"
@@ -155,6 +160,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
+          ref: ${{ inputs.apple_release || github.sha }}
           persist-credentials: false
           sparse-checkout: |
             /*
