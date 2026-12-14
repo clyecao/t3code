@@ -51,7 +51,6 @@ import { ServerActivation } from "./serverActivation.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import * as ServerSecretStore from "./auth/ServerSecretStore.ts";
-import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 
 it.effect.each([
   "disabled-codex",
@@ -188,7 +187,6 @@ it.effect.each([
                 }),
       }),
       Layer.mock(ThreadManagement.ThreadManagementService)({
-        countThreads: () => Effect.succeed(0),
         listActiveShellIndex: () => Effect.succeed([]),
       }),
       Layer.mock(ThreadLaunch.ThreadLaunchService)({
@@ -218,7 +216,6 @@ it.effect.each([
       }),
       Layer.mock(GitVcsDriver.GitVcsDriver)({}),
       Layer.mock(GitWorkflowService.GitWorkflowService)({}),
-      Layer.mock(AnalyticsService.AnalyticsService)({}),
       // No provider logins or Connect link, so startup records no owners.
       FileSystem.layerNoop({}),
       Layer.mock(ServerSecretStore.ServerSecretStore)({ get: () => Effect.succeedNone }),

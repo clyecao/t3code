@@ -559,9 +559,9 @@ export function createThreadEnvironmentAtoms<R, E>(
           `history:${JSON.stringify([environmentId, input.threadId])}`,
       },
     }),
-    uploadFeedback: createEnvironmentRpcCommand(runtime, {
-      label: "environment-data:commands:thread:upload-feedback",
-      tag: WS_METHODS.providerUploadFeedback,
+    saveFeedback: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:commands:thread:save-feedback",
+      tag: WS_METHODS.providerSaveFeedback,
       scheduler,
       concurrency,
     }),

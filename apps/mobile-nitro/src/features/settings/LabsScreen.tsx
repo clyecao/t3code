@@ -46,16 +46,18 @@ const AGENT_FEEDBACK_CHOICES: ReadonlyArray<{
   readonly title: string;
   readonly description: string;
 }> = [
-  { mode: "off", title: msg("Off"), description: msg("Agents send no feedback to the T3 team.") },
+  { mode: "off", title: msg("Off"), description: msg("Agents do not save feedback.") },
   {
     mode: "on-request",
     title: msg("When I ask"),
-    description: msg("When you ask, you see a short report and send it if you approve."),
+    description: msg("Review each report before saving it on the connected computer."),
   },
   {
     mode: "auto",
     title: msg("Automatic"),
-    description: msg("Agents also report T3 Code problems they hit on their own."),
+    description: msg(
+      "Agents also save reports about T3 Code problems automatically on the connected computer.",
+    ),
   },
 ];
 
@@ -179,7 +181,7 @@ function LabsSettings() {
     (entry) => entry.config.environment.capabilities.fastWorktreeCheckout === true,
   );
   const feedback = environments.filter(
-    (entry) => entry.config.environment.capabilities.agentFeedback === true,
+    (entry) => entry.config.environment.capabilities.localAgentFeedback === true,
   );
   return (
     <SettingsPage>
@@ -260,11 +262,7 @@ function LabsSettings() {
       ))}
       {feedback.length === 0 ? null : (
         <Note key="feedback-note">
-          {m(
-            msg(
-              "Reports go to the T3 team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
-            ),
-          )}
+          {m(msg("You can include recent messages when you review a report."))}
         </Note>
       )}
       {environments.length === 0 ? (

@@ -15,15 +15,15 @@ describe("submitCodexFeedback", () => {
     createdAt: "2026-08-23T00:00:00.000Z",
   } as const;
 
-  it("reports upload progress and clears the draft before the upload finishes", async () => {
+  it("reports save progress and clears the draft before the save finishes", async () => {
     let draft: string = submission.command;
-    let finishUpload:
+    let finishSave:
       | ((result: ReturnType<typeof AsyncResult.success<{ feedbackId: string }>>) => void)
       | undefined;
     const states: CodexFeedbackSubmission[] = [];
-    const upload = new Promise<ReturnType<typeof AsyncResult.success<{ feedbackId: string }>>>(
+    const save = new Promise<ReturnType<typeof AsyncResult.success<{ feedbackId: string }>>>(
       (resolve) => {
-        finishUpload = resolve;
+        finishSave = resolve;
       },
     );
 
@@ -33,27 +33,27 @@ describe("submitCodexFeedback", () => {
         draft = "";
       },
       onUpdate: (state) => states.push(state),
-      upload: () => {
+      save: () => {
         expect(draft).toBe("");
-        return upload;
+        return save;
       },
     });
 
     expect(draft).toBe("");
-    expect(states).toEqual([{ ...submission, status: "uploading" }]);
+    expect(states).toEqual([{ ...submission, status: "saving" }]);
     expect(codexFeedbackNotice(states[0]!)).toEqual({
-      title: "Sending feedback to OpenAI...",
+      title: "Saving feedback locally...",
       description: undefined,
     });
 
     draft = "Keep this newer message.";
-    finishUpload?.(AsyncResult.success({ feedbackId: "codex-thread-1" }));
+    finishSave?.(AsyncResult.success({ feedbackId: "codex-thread-1" }));
     await result;
 
     expect(draft).toBe("Keep this newer message.");
     expect(states.at(-1)).toEqual({
       ...submission,
-      status: "sent",
+      status: "saved",
       feedbackId: "codex-thread-1",
     });
     expect(codexFeedbackNotice(states.at(-1)!)?.description).toContain("codex-thread-1");

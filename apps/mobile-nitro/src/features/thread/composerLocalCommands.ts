@@ -284,7 +284,7 @@ const feedbackFamily = Atom.family((_key: string) =>
   Atom.make<ReadonlyArray<CodexFeedbackSubmission>>([]).pipe(Atom.keepAlive),
 );
 
-/** The thread's Codex `/feedback` uploads, each shown above its composer until dismissed. */
+/** The thread's Codex `/feedback` saves, each shown above its composer until dismissed. */
 export function useCodexFeedbackSubmissions(key: string) {
   return {
     submissions: useAtomValue(feedbackFamily(key)),
@@ -295,7 +295,7 @@ export function useCodexFeedbackSubmissions(key: string) {
   };
 }
 
-/** apps/mobile's Codex `/feedback`: uploads the session's logs to OpenAI with the reason. */
+/** apps/mobile's Codex `/feedback`: saves only the reason on the connected computer. */
 export function sendCodexFeedback(input: {
   readonly threadRef: ScopedThreadRef;
   readonly key: string;
@@ -316,10 +316,10 @@ export function sendCodexFeedback(input: {
           ? current.map((entry) => (entry.id === submission.id ? submission : entry))
           : [...current, submission],
       ),
-    upload: () =>
+    save: () =>
       runAtomCommand(
         appAtomRegistry,
-        threadEnvironment.uploadFeedback,
+        threadEnvironment.saveFeedback,
         {
           environmentId: input.threadRef.environmentId,
           input: { threadId: input.threadRef.threadId, ...input.reason },

@@ -1,5 +1,5 @@
 import { thrownErrorMessage } from "../errors/translatable.ts";
-import { MessageId, type ProviderUploadFeedbackResult } from "@t3tools/contracts";
+import { MessageId, type ProviderSaveFeedbackResult } from "@t3tools/contracts";
 
 import {
   isAtomCommandInterrupted,
@@ -17,8 +17,8 @@ type CodexFeedbackSubmissionDetails = {
 
 export type CodexFeedbackSubmission = CodexFeedbackSubmissionDetails &
   (
-    | { readonly status: "uploading" | "interrupted" }
-    | { readonly status: "sent"; readonly feedbackId: string }
+    | { readonly status: "saving" | "interrupted" }
+    | { readonly status: "saved"; readonly feedbackId: string }
     | { readonly status: "failed"; readonly errorMessage: string }
   );
 
@@ -35,16 +35,16 @@ export function codexFeedbackNotice(submission: CodexFeedbackSubmission, resolve
   switch (submission.status) {
     case "interrupted":
       return null;
-    case "uploading":
-      return { title: resolve(msg("Sending feedback to OpenAI...")), description: undefined };
-    case "sent":
+    case "saving":
+      return { title: resolve(msg("Saving feedback locally...")), description: undefined };
+    case "saved":
       return {
-        title: resolve(msg("Feedback sent to OpenAI")),
-        description: resolve(msg`Thread ID: ${{ feedbackId: submission.feedbackId }}`),
+        title: resolve(msg("Feedback saved locally")),
+        description: resolve(msg`Feedback ID: ${{ feedbackId: submission.feedbackId }}`),
       };
     case "failed":
       return {
-        title: resolve(msg("Could not send feedback to OpenAI")),
+        title: resolve(msg("Could not save feedback locally")),
         description: submission.errorMessage,
       };
   }
@@ -68,19 +68,19 @@ export function codexFeedbackMessage(
   const text =
     role === "user"
       ? submission.command
-      : submission.status === "sent"
+      : submission.status === "saved"
         ? resolve(
-            msg`Feedback sent to OpenAI.
+            msg`Feedback saved locally.
 
-Thread ID: \`${{ feedbackId: submission.feedbackId }}\``,
+Feedback ID: \`${{ feedbackId: submission.feedbackId }}\``,
           )
         : submission.status === "failed"
           ? resolve(
-              msg`Could not send feedback to OpenAI.
+              msg`Could not save feedback locally.
 
 ${{ errorMessage: submission.errorMessage }}`,
             )
-          : resolve(msg("Sending feedback to OpenAI..."));
+          : resolve(msg("Saving feedback locally..."));
 
   return {
     id: role === "user" ? submission.id : MessageId.make(`${submission.id}:feedback`),
@@ -98,18 +98,18 @@ export async function submitCodexFeedback<E>(
     readonly submission: CodexFeedbackSubmissionDetails;
     readonly clearDraft: () => void;
     readonly onUpdate: (submission: CodexFeedbackSubmission) => void;
-    readonly upload: () => Promise<AtomCommandResult<ProviderUploadFeedbackResult, E>>;
+    readonly save: () => Promise<AtomCommandResult<ProviderSaveFeedbackResult, E>>;
   },
   resolve: M = mFallback,
-): Promise<AtomCommandResult<ProviderUploadFeedbackResult, E>> {
-  input.onUpdate({ ...input.submission, status: "uploading" });
+): Promise<AtomCommandResult<ProviderSaveFeedbackResult, E>> {
+  input.onUpdate({ ...input.submission, status: "saving" });
   input.clearDraft();
 
-  const result = await input.upload();
+  const result = await input.save();
   if (result._tag === "Success") {
     input.onUpdate({
       ...input.submission,
-      status: "sent",
+      status: "saved",
       feedbackId: result.value.feedbackId,
     });
   } else if (isAtomCommandInterrupted(result)) {

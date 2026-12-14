@@ -62,14 +62,14 @@ function SettingsScopeBoundary({ pathname, children }: { pathname: string; child
           .filter(
             (environment) =>
               environment.connection.phase === "connected" &&
-              environment.serverConfig?.environment.capabilities.agentFeedback === true,
+              environment.serverConfig?.environment.capabilities.localAgentFeedback === true,
           )
           .map((environment) => environment.environmentId),
         isTargetAvailable:
           connectedEnvironments.length > 0 &&
           connectedEnvironments.every(
             (environment) =>
-              environment.serverConfig?.environment.capabilities.agentFeedback === true,
+              environment.serverConfig?.environment.capabilities.localAgentFeedback === true,
           ),
       }
     : null;

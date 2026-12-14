@@ -7026,7 +7026,7 @@ describe("ClaudeAdapterV2 background tasks, wakes, ScheduleWakeup, Monitor, Stop
           taskIds: ["never-listed"],
           awaited: true,
         }),
-        { matched: [], unmatchedKind: "never_listed" },
+        { matched: [] },
       );
       yield* h.claude.emit(wakeNotification);
       yield* nextRoster((t) => t.length === 1);
@@ -7036,7 +7036,7 @@ describe("ClaudeAdapterV2 background tasks, wakes, ScheduleWakeup, Monitor, Stop
           taskIds: [WAKE_TASK_ID, "never-listed"],
           awaited: true,
         }),
-        { matched: [], unmatchedKind: "finished" },
+        { matched: [] },
       );
       yield* h.finishTurn();
     }).pipe(Effect.provide(layerAdapterTest)),

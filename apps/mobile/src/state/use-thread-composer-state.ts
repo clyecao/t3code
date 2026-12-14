@@ -261,7 +261,7 @@ export function useThreadComposerState(input: {
   const [feedbackSubmissionsByThreadKey, setFeedbackSubmissionsByThreadKey] = useState<
     Record<string, ReadonlyArray<CodexFeedbackSubmission>>
   >({});
-  const uploadThreadFeedback = useAtomCommand(threadEnvironment.uploadFeedback, {
+  const saveThreadFeedback = useAtomCommand(threadEnvironment.saveFeedback, {
     reportFailure: false,
   });
   const editQueuedRun = useAtomCommand(threadEnvironment.editQueuedRun, {
@@ -872,8 +872,8 @@ export function useThreadComposerState(input: {
               };
             });
           },
-          upload: () =>
-            uploadThreadFeedback({
+          save: () =>
+            saveThreadFeedback({
               environmentId: thread.environmentId,
               input: { threadId: thread.id, ...feedbackCommand },
             }),

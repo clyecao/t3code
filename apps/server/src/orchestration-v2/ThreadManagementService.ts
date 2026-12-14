@@ -397,7 +397,6 @@ export class ThreadManagementBackgroundWaitError extends Schema.TaggedError<Thre
       "failed",
       "unmatched",
     ]),
-    unmatchedKind: Schema.optional(Schema.Literals(["finished", "never_listed"])),
     cause: Schema.optional(Schema.Defect()),
   },
 ) {
@@ -492,7 +491,6 @@ export interface ThreadManagementServiceShape {
     >,
   ) => Effect.Effect<OrchestrationV2ThreadShellSnapshot, Orchestrator.OrchestratorV2Error>;
   readonly listActiveSubagentThreadIds: Orchestrator.OrchestratorV2["Service"]["listActiveSubagentThreadIds"];
-  readonly countThreads: Orchestrator.OrchestratorV2["Service"]["countThreads"];
   readonly listActiveShellIndex: Orchestrator.OrchestratorV2["Service"]["listActiveShellIndex"];
   readonly listOlderSettledThreads: Orchestrator.OrchestratorV2["Service"]["listOlderSettledThreads"];
   readonly readShellSnapshot: (
@@ -1953,7 +1951,7 @@ const make = Effect.gen(function* () {
         reason: "user_action_unsupported",
       });
     }
-    const { matched, unmatchedKind } = yield* runtime.value
+    const { matched } = yield* runtime.value
       .awaitBackgroundTasks({
         providerThread,
         taskIds: input.taskIds,
@@ -1975,7 +1973,6 @@ const make = Effect.gen(function* () {
       return yield* new ThreadManagementBackgroundWaitError({
         threadId: input.threadId,
         reason: "unmatched",
-        ...(unmatchedKind === undefined ? {} : { unmatchedKind }),
       });
     }
     const matchedIds = new Set(matched);
@@ -2218,7 +2215,6 @@ const make = Effect.gen(function* () {
     getAgentAwarenessSnapshot: orchestrator.getAgentAwarenessSnapshot,
     getShellSnapshot: orchestrator.getShellSnapshot,
     listActiveSubagentThreadIds: orchestrator.listActiveSubagentThreadIds,
-    countThreads: orchestrator.countThreads,
     listActiveShellIndex: orchestrator.listActiveShellIndex,
     listOlderSettledThreads: orchestrator.listOlderSettledThreads,
     readShellSnapshot: orchestrator.readShellSnapshot,

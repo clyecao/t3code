@@ -2201,23 +2201,13 @@
   "f1717c61ed32a017": "Não foi possível carregar a página.",
   "c6b699978e3dfc11": "Não foi possível carregar os documentos jurídicos",
   "0b069aa27d11360d": "Tentar novamente",
-  "ca49803f0ea85df9": "Diagnóstico de conexão",
-  "529a904149d3529b": [
-    "When the app connects to a computer through ",
-    ["product"],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-  ],
-  "ae81653f020635c8": "Enviar traces de conexão",
   "16f7045d6e848fd9": "Falhas na inicialização",
   "f10fcce752292110": "Reading crash log…",
   "02a6498aa557646c": "Nenhuma falha na inicialização",
   "551565c1486bab13": "Nada derrubou o app durante a inicialização nos últimos 7 dias.",
   "21909c9df33e218b": "Ações",
-  "45ec6d84fb794278": "Paste or share the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
   "f0f10661820bdfea": "Copiado",
   "b2f86b4d505ef0ab": "Copiar relatório de falha",
-  "6aadf8f63ee2f29a": "Share crash report",
-  "99f461386ef60b26": "Preparing report…",
   "5fa7273019fa7f27": "Clear crash log",
   "0bb9ca714b49888b": "Tap again to clear startup crashes",
   "ce72ce4c1861d847": "Travamentos de quadros",
@@ -2433,16 +2423,12 @@
   "27c4ea0622dd8d08": "Nenhum ambiente conectado ainda.",
   "20fb17df3ae85930": "Toque em + para adicionar um.",
   "30744965b7824336": "Desativado",
-  "a0027242afc82925": "Os agentes não enviam feedback para a equipe do T3.",
   "67b629d0f2dcabdb": "Quando eu pedir",
-  "0c642bfe7530bfda": "Quando você pede, vê um breve relatório e o envia se aprovar.",
   "7649181bd2173f19": "Automático",
-  "1c3550ca6f3e631a": "Os agentes também relatam por conta própria os problemas que encontram no T3 Code.",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
   "eaa192350a5a77de": "Checkout rápido de worktree",
   "852caba091be79ab": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta T3 home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
   "bfe8496c33b2169d": "Compactação em segundo plano",
-  "6bcab932555ed08c": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "e16a9dad2a2b646f": "Conecte um ambiente para experimentar os betas dele.",
   "115808deb6cce3ae": "Beta: Feedback dos agentes",
   "0679c5c182b11ff5": ["Beta: Feedback dos agentes · ", ["label"]],
@@ -2994,7 +2980,6 @@
   "4f9fe492d32c6974": "cache",
   "1cccc8d7714fb9e6": "diagnóstico",
   "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
   "73672a131f583005": "jurídico",
   "fcb54082db0cc3b1": "privacidade",
   "d6707b91ee1c9dbe": "termos",
@@ -3491,13 +3476,7 @@
   "334d39ccc4da3883": "Inserir valores com segurança",
   "60bdf5a1798475b3": "Inserir com segurança",
   "11635de46626cc0f": "Recusar",
-  "40a7e6fe2f6fce24": "Feedback para a equipe do T3",
-  "04c01f2b2fd9f85e": "Enviar este relatório para a equipe do T3?",
-  "b8cf226928423636": "Isto é tudo o que sai da sua máquina. Nada é enviado até você tocar em Enviar.",
   "840a2c62208b6191": "Incluir a conversa",
-  "3edaf4f782a485b3": "Somente quem pode executar agentes nesta máquina pode enviar ou recusar o relatório.",
-  "3c1b66a2c683daa3": "Enviar",
-  "931fd6b251190295": "Não enviar",
   "acb2dde56f6e0bf1": "Ocultar",
   "ed0e83be5c4c238b": "Mostrar",
   "76039f6be23b0a56": "Citação",
@@ -8136,12 +8115,6 @@
     ]
   ],
   "5b5ed7a7a3fd3c62": "Objetivo definido",
-  "50a7302620702fd1": "Enviando feedback para a OpenAI...",
-  "56b08973f1be2a25": "Feedback enviado para a OpenAI",
-  "46192a8d0101dc1d": ["ID da thread: ", ["feedbackId"]],
-  "dd07bcf545851ad4": "Não foi possível enviar o feedback para a OpenAI",
-  "b194c0c461e28712": ["Feedback enviado para a OpenAI.\n\nID da thread: `", ["feedbackId"], "`"],
-  "a1dbcb6bfbe48af8": ["Não foi possível enviar o feedback para a OpenAI.\n\n", ["errorMessage"]],
   "7c3356f5c9b20257": "<1min",
   "99176868269d7231": "Mais",
   "9d8419ae066f8832": "Reordenar",
@@ -11151,7 +11124,6 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Ajuda a equipe do T3 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T3 Code > Diagnóstico.",
   "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
   "380ac33a4ff9f22e": "Carregando ambientes",
   "5db99c0d6e154509": "As conexões deste dispositivo são gerenciadas em Configurações.",
@@ -11312,16 +11284,7 @@
   },
   "464403aea87c6189": "Log de falhas indisponível",
   "7464b878a45eda77": "Os registros de falhas na inicialização só são mantidos nas builds da loja e do TestFlight.",
-  "b769ecfb64585798": "Relatórios de falhas",
-  "dc7bb245682702c3": "Enviar relatórios de falhas",
-  "e98d7b1583b5057c": [
-    "Quando o app se conecta a um computador pelo ",
-    ["product"],
-    ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
-  ],
   "93eb8ae0bf209025": "Lendo log de falhas…",
-  "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
-  "58df920ec2681250": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do T3 Code. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
   "1dd993097b000338": "Não foi possível exibir o diff",
   "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
   "6303d25312581389": "Tentar o diff novamente",
@@ -12266,7 +12229,6 @@
   "c8c52fccfab3ed12": "Dias inativos",
   "bd1801b4c1402c9f": "Os padrões de conclusão automática diferem",
   "a39859173ceced06": "Agrupa as threads em andamento e em monitoramento em uma seção Trabalhando. Elas voltam ao topo da lista quando precisam de você. Enquanto isso estiver ativado, as threads ativas são ordenadas por tempo e não podem ser movidas.",
-  "3a260203f2c67208": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "dd96626316161779": ["Baixar ", ["model"], "?"],
   "99efdf5c165f63db": [
     ["environment"],
@@ -12436,10 +12398,7 @@
   ],
   "cd33167e7c49cac0": "Esta ação precisa de uma thread salva.",
   "bd011a70a5d3a000": "Não foi possível fazer pull",
-  "4e0710d19dfc2e7e": "Enviar este relatório para a equipe do T3?",
-  "bddfc683c21e1362": "Isto é tudo o que sai da sua máquina. Nada é enviado até você tocar em Enviar.",
   "bf19826f81484328": "Incluir a conversa",
-  "ddb7e6f8ce99e657": "Somente quem pode executar agentes nesta máquina pode enviar ou recusar o relatório.",
   "47d48991411b7be7": "Manter a sessão atual",
   "c3b53d05717c10dd": "Controle de versão",
   "f857fb59247dda45": "Mover esta conversa para outra máquina?",
@@ -13559,7 +13518,14 @@
   "9f93cd2411723c4a": "Toque e segure uma thread. Escolha “Mais” → “Adicionar ao grupo” ou, se já estiver em um grupo, “Mais” → “Grupo”. Forks e threads iniciadas pelo agente entram automaticamente. Os subagentes ficam separados.",
   "3842b7c563d94e76": "Toque e segure uma thread. Em “Mais” e depois “Organizar”, se aparecer, escolha “Adicionar ao grupo” ou “Mover para o grupo”. Forks e threads iniciadas pelo agente entram automaticamente. Os subagentes ficam separados.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " thread"], "other": [["shown"], " threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " threads"]
+      }
+    ]
   ],
   "079c938b15263152": [
     [
@@ -14085,5 +14051,26 @@
     "."
   ],
   "21b356f469c39669": "Não lida",
-  "32f0cde520fa2f89": "Abrir automação"
+  "32f0cde520fa2f89": "Abrir automação",
+  "d03c21513820d237": "O relatório inclui a versão do aplicativo, a mensagem de erro e a pilha de componentes. Verifique se há informações privadas antes de copiar.",
+  "c24d26bb87ec998f": "Os agentes não salvam feedback.",
+  "1a95b1b878fc13fb": "Revise cada relatório antes de salvá-lo no computador conectado.",
+  "ede39b4e107beee7": "Os agentes também salvam automaticamente relatórios sobre problemas do T3 Code no computador conectado.",
+  "ffd50d920064cc92": "Você pode incluir mensagens recentes ao revisar um relatório.",
+  "81db114dcfa23e26": "Feedback dos agentes",
+  "09de863f650c5378": "Salvar este relatório localmente?",
+  "0cc718f8f2b6a756": "O relatório fica no computador conectado.",
+  "7a64b6032bb6b2ed": "Somente quem pode executar agentes neste computador pode salvar ou recusar o relatório.",
+  "c28ca8b282ae2b58": "Salvo localmente",
+  "729cb35b78c2e9e6": "Salvando feedback localmente…",
+  "d1101c7a0c58f85e": "Feedback salvo localmente",
+  "69caa5c553b64338": ["ID do feedback: ", ["feedbackId"]],
+  "d4ec163b7f59148a": "Não foi possível salvar o feedback localmente",
+  "e4d49d754fe56767": ["Feedback salvo localmente.\n\nID do feedback: `", ["feedbackId"], "`"],
+  "8a92060e66239d11": ["Não foi possível salvar o feedback localmente.\n\n", ["errorMessage"]],
+  "2f8f72d3344e0245": "O relatório inclui a versão do aplicativo, a mensagem de erro e a pilha de componentes. Verifique se há informações privadas antes de copiar.",
+  "992b34536b8e893f": "Você pode incluir mensagens recentes ao revisar um relatório.",
+  "fa67fa1682464bb0": "Salvar este relatório localmente?",
+  "de990aa0cf1a50d1": "O relatório fica no computador conectado.",
+  "c057027cab3d8694": "Somente quem pode executar agentes neste computador pode salvar ou recusar o relatório."
 }

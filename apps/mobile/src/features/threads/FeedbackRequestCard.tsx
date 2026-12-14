@@ -30,7 +30,7 @@ import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 
-const TITLE = msg("Feedback for the T3 team");
+const TITLE = msg("Agent feedback");
 const LOCK_SYMBOL: AppSymbolName = { ios: "lock", android: "lock" };
 
 export function FeedbackRequestCard(props: {
@@ -49,7 +49,7 @@ export function FeedbackRequestCard(props: {
   const icon: AppSymbolName =
     display.kind === "pending-elsewhere"
       ? LOCK_SYMBOL
-      : display.outcome === "sent"
+      : display.outcome === "sent" || display.outcome === "saved"
         ? "checkmark"
         : "minus";
   return (
@@ -89,7 +89,7 @@ function PendingFeedbackRequest(props: {
   // Two taps can land before a re-render; this guard is synchronous.
   const inFlight = useRef(false);
 
-  const send = async (reply: "send" | "decline") => {
+  const respond = async (reply: "save" | "decline") => {
     if (inFlight.current) return;
     inFlight.current = true;
     setSubmitting(true);
@@ -118,10 +118,10 @@ function PendingFeedbackRequest(props: {
     <View className="mb-3 gap-3 rounded-[20px] border border-border bg-card-alt p-4">
       <View className="gap-1">
         <Text className="font-t3-bold text-base text-foreground">
-          <T>Send this report to the T3 team?</T>
+          <T>Save this report locally?</T>
         </Text>
         <Text className="font-sans text-xs text-foreground-muted">
-          <T>This is everything that leaves your machine. Nothing is sent unless you tap Send.</T>
+          <T>The report stays on the connected computer.</T>
         </Text>
       </View>
       {props.item.conversationTrace !== undefined ? (
@@ -149,21 +149,21 @@ function PendingFeedbackRequest(props: {
         </Text>
       ) : !canAnswer ? (
         <Text className="font-sans text-xs text-foreground-muted">
-          <T>Only someone who can run agents on this machine can send or decline it.</T>
+          <T>Only someone who can run agents on this machine can save or decline it.</T>
         </Text>
       ) : null}
       <Button
-        label={gt`Send`}
+        label={gt`Save`}
         tone="primary"
         fullWidth
         disabled={submitting || !canAnswer}
-        onPress={() => void send("send")}
+        onPress={() => void respond("save")}
       />
       <Button
-        label={gt`Don't send`}
+        label={gt`Cancel`}
         tone="text"
         disabled={submitting || !canAnswer}
-        onPress={() => void send("decline")}
+        onPress={() => void respond("decline")}
       />
     </View>
   );

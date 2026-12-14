@@ -15,7 +15,6 @@ import { environmentCacheSize } from "../../connection/cache.ts";
 import { openUrl, t3Platform } from "../../platform/native.ts";
 import { clearEnvironmentCaches } from "../../state/clientCache.ts";
 import { environmentCatalog, environmentPresentations } from "../../state/environments.ts";
-import { preferencesAtom, savePreferences } from "../../state/preferences.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { ActivityIndicator } from "../../ui/ActivityIndicator.tsx";
 import { Button } from "../../ui/Button.tsx";
@@ -26,7 +25,7 @@ import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { copyText, hitchRecorder, shareFile } from "../../ui/uikit.ts";
+import { copyText, hitchRecorder } from "../../ui/uikit.ts";
 import { WebView } from "../../ui/WebView.tsx";
 import { ActionRow, ConfirmRow, Note, SettingsPage, TextBlock, ToggleRow } from "./controls.tsx";
 import { formatStartupCrashReport, type StartupCrashRecord } from "./crashLog.logic.ts";
@@ -510,17 +509,15 @@ function CrashRow(props: { readonly record: StartupCrashRecord }) {
   );
 }
 
-/** Diagnostics: connection traces toggle, 7-day startup crash log, and frame hitch recording. */
+/** Diagnostics: 7-day startup crash log, and frame hitch recording. */
 export function DiagnosticsScreen() {
   const theme = useTheme();
   const m = useMessages();
-  const preferences = useAtomValue(preferencesAtom);
   const [crashState, setCrashState] = useState<
     | { readonly status: "loading" }
     | { readonly status: "ready"; readonly records: ReadonlyArray<StartupCrashRecord> }
   >({ status: "loading" });
   const [copiedCrash, setCopiedCrash] = useState(false);
-  const [sharingCrash, setSharingCrash] = useState(false);
   const [on, setOn] = useState(() => hitchRecorder.isOn());
   const [report, setReport] = useState(() => hitchRecorder.report());
 
@@ -539,22 +536,6 @@ export function DiagnosticsScreen() {
 
   return (
     <SettingsPage>
-      <GroupedSection
-        key="connection-traces"
-        title={m(msg("Connection diagnostics"))}
-        footer={m(
-          msg`When the app connects to a computer through ${{ product: "T3 Connect" }}, it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code.`,
-        )}
-      >
-        <ToggleRow
-          title={m(msg("Send connection traces"))}
-          value={preferences.connectionTracesEnabled}
-          onChange={(connectionTracesEnabled) => {
-            void savePreferences({ connectionTracesEnabled });
-          }}
-        />
-      </GroupedSection>
-
       <GroupedSection key="startup-crashes" title={m(msg("Startup crashes"))}>
         {crashState.status === "loading" ? (
           <View
@@ -603,7 +584,7 @@ export function DiagnosticsScreen() {
         title={m(msg("Actions"))}
         footer={m(
           msg(
-            "Paste or share the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
+            "The report includes the app version, error message, and component stack. Check for private information before copying.",
           ),
         )}
       >
@@ -614,18 +595,6 @@ export function DiagnosticsScreen() {
           onPress={() => {
             copyText(crashReportText());
             setCopiedCrash(true);
-          }}
-        />
-        <ActionRow
-          icon="square.and.arrow.up"
-          title={m(msg("Share crash report"))}
-          busyTitle={m(msg("Preparing report…"))}
-          busy={sharingCrash}
-          disabled={crashState.status !== "ready"}
-          onPress={() => {
-            setSharingCrash(true);
-            const bytes = new TextEncoder().encode(crashReportText());
-            void shareFile(bytes, "t3code-crash-report.txt").finally(() => setSharingCrash(false));
           }}
         />
         {records.length > 0 ? (

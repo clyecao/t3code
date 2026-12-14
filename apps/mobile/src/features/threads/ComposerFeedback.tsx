@@ -28,7 +28,7 @@ export function ComposerFeedback({
           <Text accessibilityLiveRegion="polite" className="min-w-0 flex-1 text-sm text-foreground">
             {notice.title}
           </Text>
-          {submission.status !== "uploading" ? (
+          {submission.status !== "saving" ? (
             <Pressable
               accessibilityLabel={gt`Dismiss feedback notice`}
               accessibilityRole="button"
@@ -50,12 +50,12 @@ export function ComposerFeedback({
             {notice.description}
           </Text>
         ) : null}
-        {submission.status === "sent" ? (
+        {submission.status === "saved" ? (
           <Button
             label={gt`Copy ID`}
             tone="text"
             onPress={() =>
-              copyTextWithHaptic(submission.feedbackId, { target: "Codex feedback thread ID" })
+              copyTextWithHaptic(submission.feedbackId, { target: "Codex feedback ID" })
             }
           />
         ) : null}

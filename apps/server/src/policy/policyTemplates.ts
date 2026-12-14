@@ -139,8 +139,8 @@ const policies = (): ReadonlyArray<Policy> => [
   },
   {
     id: "Telemetry",
-    title: "Allow usage data",
-    help: "Disabled stops T3 Code from sending product usage data and relay connection traces. Enabled cannot turn them on for a user who turned them off.",
+    title: "Allow usage data on legacy clients",
+    help: "This setting applies only to older clients. This build never sends product usage data or relay connection traces.",
     toggle: "Telemetry",
   },
   {

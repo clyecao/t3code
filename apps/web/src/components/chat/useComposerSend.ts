@@ -261,7 +261,7 @@ interface ComposerSendInput {
   readonly composerImagesRef: { current: ComposerImageAttachment[] };
   readonly composerFilesRef: { current: ComposerFileAttachment[] };
   readonly composerTerminalContextsRef: { current: TerminalContextDraft[] };
-  readonly feedbackUploadsInFlightRef: { readonly current: Set<string> };
+  readonly feedbackSavesInFlightRef: { readonly current: Set<string> };
   readonly queuedRunEdit: ReturnType<typeof useQueuedRunEdit>;
   readonly isRevertingCheckpoint: boolean;
   readonly threadDetailLoading: boolean;
@@ -326,7 +326,7 @@ interface ComposerSendInput {
 /**
  * Everything the composer's send button can start: a turn on this thread or a new one,
  * a multiple-model start, a queued or steering message, a plan follow-up or implementation
- * thread, a feedback upload, and resuming an interrupted run. Each path restores the draft
+ * thread, saving feedback, and resuming an interrupted run. Each path restores the draft
  * when it fails.
  */
 export function useComposerSend(input: ComposerSendInput) {
@@ -361,7 +361,7 @@ export function useComposerSend(input: ComposerSendInput) {
     composerImagesRef,
     composerFilesRef,
     composerTerminalContextsRef,
-    feedbackUploadsInFlightRef,
+    feedbackSavesInFlightRef,
     queuedRunEdit,
     isRevertingCheckpoint,
     threadDetailLoading,
@@ -413,7 +413,7 @@ export function useComposerSend(input: ComposerSendInput) {
   const startThreadTurn = useOrchestrationCommand(threadEnvironment.startTurn, {
     reportFailure: false,
   });
-  const uploadThreadFeedback = useOrchestrationCommand(threadEnvironment.uploadFeedback, {
+  const saveThreadFeedback = useOrchestrationCommand(threadEnvironment.saveFeedback, {
     reportFailure: false,
   });
   const refreshProviders = useAtomCommand(serverEnvironment.refreshProviders, {
@@ -530,7 +530,7 @@ export function useComposerSend(input: ComposerSendInput) {
       !clientSettingsHydrated ||
       threadDetailLoading ||
       readPendingEnvironmentChange() !== null ||
-      feedbackUploadsInFlightRef.current.has(routeThreadKey)
+      feedbackSavesInFlightRef.current.has(routeThreadKey)
     ) {
       notifyDirectAnnotationAttached();
       return;
@@ -924,7 +924,7 @@ export function useComposerSend(input: ComposerSendInput) {
         );
         return;
       }
-      feedbackUploadsInFlightRef.current.add(routeThreadKey);
+      feedbackSavesInFlightRef.current.add(routeThreadKey);
       await submitCodexFeedback(
         {
           submission: {
@@ -953,15 +953,15 @@ export function useComposerSend(input: ComposerSendInput) {
               };
             });
           },
-          upload: () =>
-            uploadThreadFeedback({
+          save: () =>
+            saveThreadFeedback({
               environmentId: activeThread.environmentId,
               input: { threadId: activeThread.id, ...feedbackCommand },
             }),
         },
         m,
       ).finally(() => {
-        feedbackUploadsInFlightRef.current.delete(routeThreadKey);
+        feedbackSavesInFlightRef.current.delete(routeThreadKey);
       });
 
       return;

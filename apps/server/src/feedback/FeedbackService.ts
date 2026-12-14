@@ -1,7 +1,6 @@
 import * as NodeOS from "node:os";
 
 import type { ThreadId } from "@t3tools/contracts";
-import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -9,12 +8,10 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import * as ToolFailures from "../mcp/ToolFailures.ts";
 import * as Threads from "../orchestration-v2/ThreadManagementService.ts";
 import * as Projects from "../project/ProjectService.ts";
 import * as Providers from "../provider/ProviderRegistry.ts";
 import * as Settings from "../serverSettings.ts";
-import { providerDimensions } from "../telemetry/ProviderDimensions.ts";
 import {
   FEEDBACK_AWAITING_APPROVAL_NOTE,
   type FeedbackAwaitingApproval,
@@ -41,7 +38,7 @@ export class FeedbackApprovalError extends Schema.TaggedError<FeedbackApprovalEr
   {},
 ) {
   override get message() {
-    return "A report the user asks for is shown to them for approval in their thread, and this call has no active thread turn, so nothing was sent.";
+    return "A report the user asks for is shown to them for approval in their thread, and this call has no active thread turn, so nothing was saved.";
   }
 }
 
@@ -54,8 +51,7 @@ export class FeedbackService extends Context.Service<
   FeedbackService,
   {
     /**
-     * Sends an unprompted report at once. A requested one is shown to the user in a card and
-     * returns at once; it is stored and sent only if they choose Send.
+     * Requested reports wait for local approval before being saved.
      */
     readonly submit: (
       input: FeedbackInput,
@@ -83,7 +79,6 @@ const make = Effect.fn("FeedbackService.make")(function* (
   const settings = yield* Settings.ServerSettingsService;
   const random = yield* SecureRandom.SecureRandom;
   const store = yield* Store.FeedbackStore;
-  const failures = yield* ToolFailures.ToolFailures;
 
   const submit = Effect.fn("FeedbackService.submit")(function* (
     input: FeedbackInput,
@@ -136,7 +131,6 @@ const make = Effect.fn("FeedbackService.make")(function* (
     };
     const id = yield* random.uuidV7();
     const runId = thread?.activeRunId ?? null;
-    const providerList = yield* providers.getProviders;
     if (!input.userRequested) {
       return yield* store.store({
         id,
@@ -144,14 +138,6 @@ const make = Effect.fn("FeedbackService.make")(function* (
         source: caller.source,
         threadId: caller.threadId ?? null,
         runId,
-        errorCode:
-          caller.threadId === undefined
-            ? undefined
-            : failures.latest(caller.threadId, subject, yield* Clock.currentTimeMillis),
-        dimensions:
-          caller.source === "mcp" && thread !== undefined
-            ? providerDimensions(providerList, thread.modelSelection)
-            : {},
       });
     }
 
@@ -163,7 +149,7 @@ const make = Effect.fn("FeedbackService.make")(function* (
             .getThreadRecords(threadId, ["runs"], { runIds: [runId] })
             .pipe(Effect.mapError(storageError))).runs.find((candidate) => candidate.id === runId);
     if (run === undefined || run.rootNodeId === null) return yield* new FeedbackApprovalError({});
-    // Both traces are built now, so the card shows exactly what each choice sends.
+    // Both traces are built now, so the card shows exactly what each choice saves.
     const traces = yield* Effect.gen(function* () {
       // Records cannot filter on started, so widen past the unstarted (queued) runs the last
       // read found. Each pass reads more runs than the one before, until it holds enough
@@ -183,6 +169,7 @@ const make = Effect.fn("FeedbackService.make")(function* (
         turnItemRunIds: runs.map((candidate) => candidate.id),
         turnItemTypes: FEEDBACK_TRACE_ITEM_TYPES,
       });
+      const providerList = yield* providers.getProviders;
       const build = (withText: boolean) =>
         buildFeedbackTrace({
           runs,

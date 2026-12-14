@@ -357,7 +357,7 @@ function PendingSecretRequest(props: {
   );
 }
 
-const FEEDBACK_TITLE = msg("Feedback for the T3 team");
+const FEEDBACK_TITLE = msg("Agent feedback");
 
 function FeedbackRequestCard(props: {
   readonly environmentId: EnvironmentId;
@@ -377,7 +377,7 @@ function FeedbackRequestCard(props: {
         icon={
           display.kind === "pending-elsewhere"
             ? "lock"
-            : display.outcome === "sent"
+            : display.outcome === "sent" || display.outcome === "saved"
               ? "checkmark"
               : "minus"
         }
@@ -409,7 +409,7 @@ function PendingFeedbackRequest(props: {
   const inFlight = useRef(false);
   const disabled = submitting || !canAnswer;
 
-  const send = async (reply: "send" | "decline") => {
+  const respond = async (reply: "save" | "decline") => {
     if (inFlight.current) return;
     inFlight.current = true;
     setSubmitting(true);
@@ -439,15 +439,9 @@ function PendingFeedbackRequest(props: {
     <Card>
       <View layout={{ gap: 4 }}>
         <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
-          {m(msg("Send this report to the T3 team?"))}
+          {m(msg("Save this report locally?"))}
         </Text>
-        <RequestNote>
-          {m(
-            msg(
-              "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
-            ),
-          )}
-        </RequestNote>
+        <RequestNote>{m(msg("The report stays on the connected computer."))}</RequestNote>
       </View>
       {props.item.conversationTrace !== undefined ? (
         <View layout={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -469,22 +463,22 @@ function PendingFeedbackRequest(props: {
         <RequestError message={error} />
       ) : !canAnswer ? (
         <RequestNote>
-          {m(msg("Only someone who can run agents on this machine can send or decline it."))}
+          {m(msg("Only someone who can run agents on this machine can save or decline it."))}
         </RequestNote>
       ) : null}
       <Button
-        label={m(msg("Send"))}
+        label={m(msg("Save"))}
         tone="primary"
         fullWidth
         disabled={disabled}
-        onPress={() => void send("send")}
+        onPress={() => void respond("save")}
       />
       <Button
-        label={m(msg("Don't send"))}
+        label={m(msg("Cancel"))}
         tone="text"
         fullWidth
         disabled={disabled}
-        onPress={() => void send("decline")}
+        onPress={() => void respond("decline")}
       />
     </Card>
   );

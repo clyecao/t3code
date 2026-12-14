@@ -31,8 +31,9 @@ export const AgentFeedbackTrace = Schema.Struct({
 });
 export type AgentFeedbackTrace = typeof AgentFeedbackTrace.Type;
 
-/** Exactly what a requested report sends once the user approves it, already scrubbed. */
+/** Scrubbed fields shown to the user before saving a report. */
 export const AgentFeedbackPreview = Schema.Struct({
+  savedLocally: Schema.optionalKey(Schema.Boolean),
   kind: AgentFeedbackKind,
   subject: Schema.String,
   expected: Schema.String,
@@ -53,8 +54,8 @@ export type AgentFeedbackRequestStatus = typeof AgentFeedbackRequestStatus.Type;
 export const AgentFeedbackAnswerInput = Schema.Struct({
   threadId: ThreadId,
   turnItemId: TurnItemId,
-  answer: Schema.Literals(["send", "decline"]),
-  /** Send the card's conversation trace instead of its outline. */
+  answer: Schema.Literals(["save", "send", "decline"]),
+  /** Save the card's conversation trace instead of its outline. */
   includeConversation: Schema.optionalKey(Schema.Boolean),
 });
 export type AgentFeedbackAnswerInput = typeof AgentFeedbackAnswerInput.Type;
@@ -63,7 +64,7 @@ const AGENT_FEEDBACK_REQUEST_FAILURE_MESSAGES = {
   load_failed: "Could not load the feedback report.",
   not_found: "This feedback report no longer exists.",
   already_answered: "This feedback report was already answered.",
-  feedback_off: "Agent feedback is off, so this report was not sent.",
+  feedback_off: "Agent feedback is off, so this report was not saved.",
   record_failed: "Could not record your answer.",
 } as const;
 

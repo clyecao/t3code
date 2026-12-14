@@ -191,7 +191,7 @@ vi.mock("./threads", async () => {
     threadEnvironment: {
       respondToApproval: state.approve,
       respondToUserInput: state.answer,
-      uploadFeedback: state.feedback,
+      saveFeedback: state.feedback,
       editQueuedRun: state.editQueuedRun,
     },
   };

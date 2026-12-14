@@ -27,16 +27,16 @@ export const ProviderSendTurnInput = Schema.Struct({
 });
 export type ProviderSendTurnInput = typeof ProviderSendTurnInput.Type;
 
-export const ProviderUploadFeedbackInput = Schema.Struct({
+export const ProviderSaveFeedbackInput = Schema.Struct({
   threadId: ThreadId,
-  reason: Schema.optional(TrimmedNonEmptyString),
+  reason: Schema.optional(TrimmedNonEmptyString.check(Schema.isMaxCodePoints(300))),
 });
-export type ProviderUploadFeedbackInput = typeof ProviderUploadFeedbackInput.Type;
+export type ProviderSaveFeedbackInput = typeof ProviderSaveFeedbackInput.Type;
 
-export const ProviderUploadFeedbackResult = Schema.Struct({
+export const ProviderSaveFeedbackResult = Schema.Struct({
   feedbackId: TrimmedNonEmptyString,
 });
-export type ProviderUploadFeedbackResult = typeof ProviderUploadFeedbackResult.Type;
+export type ProviderSaveFeedbackResult = typeof ProviderSaveFeedbackResult.Type;
 
 const McpServerName = TrimmedNonEmptyString.check(Schema.isMaxLength(256));
 
@@ -148,14 +148,14 @@ export const McpGatewaySignInCompleteInput = Schema.Struct({
 });
 export type McpGatewaySignInCompleteInput = typeof McpGatewaySignInCompleteInput.Type;
 
-export class ProviderUploadFeedbackError extends Schema.TaggedError<ProviderUploadFeedbackError>()(
-  "ProviderUploadFeedbackError",
+export class ProviderSaveFeedbackError extends Schema.TaggedError<ProviderSaveFeedbackError>()(
+  "ProviderSaveFeedbackError",
   {
     threadId: ThreadId,
     cause: Schema.optional(Schema.Defect()),
   },
 ) {
   override get message(): string {
-    return `Failed to upload feedback for thread ${this.threadId}.`;
+    return `Failed to save local feedback for thread ${this.threadId}.`;
   }
 }

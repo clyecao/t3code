@@ -12,7 +12,7 @@ import { useTheme } from "../../ui/theme.ts";
 import { copyText } from "../../ui/uikit.ts";
 import { useCodexFeedbackSubmissions } from "./composerLocalCommands.ts";
 
-/** apps/mobile's ComposerFeedback: a card per Codex `/feedback` upload above the composer. */
+/** apps/mobile's ComposerFeedback: a card per Codex `/feedback` save above the composer. */
 export function ComposerFeedback(props: { readonly composerKey: string }) {
   const { submissions, dismiss } = useCodexFeedbackSubmissions(props.composerKey);
   return submissions.map((submission) => (
@@ -42,7 +42,7 @@ function FeedbackCard(props: {
         <Text fontSize={14} color={theme.foreground} numberOfLines={0} layout={{ flex: 1 }}>
           {notice.title}
         </Text>
-        {submission.status === "uploading" ? null : (
+        {submission.status === "saving" ? null : (
           <Pressable
             onPress={props.onDismiss}
             layout={{
@@ -62,7 +62,7 @@ function FeedbackCard(props: {
           {notice.description}
         </Text>
       ) : null}
-      {submission.status === "sent" ? (
+      {submission.status === "saved" ? (
         <Pressable
           onPress={() => copyText(submission.feedbackId)}
           layout={{ minHeight: 36, justifyContent: "center", alignItems: "center" }}
