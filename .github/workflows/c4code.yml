@@ -7,6 +7,11 @@ on:
         description: Retry macOS and iOS from an existing release tag on Intel runners
         type: string
         required: false
+      packages:
+        description: Packages to build
+        type: choice
+        default: all
+        options: [all, desktop, mobile]
 
 permissions:
   actions: read
@@ -14,7 +19,7 @@ permissions:
 
 jobs:
   bundle:
-    if: github.repository == 'clyecao/t3code'
+    if: github.repository == 'clyecao/t3code' && inputs.packages != 'mobile'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.config.outputs.version }}
@@ -95,7 +100,7 @@ jobs:
           - {
               platform: mac,
               arch: arm64,
-              runner: macos-15,
+              runner: macos-26,
               target: dmg,
               rust: aarch64-apple-darwin,
               key: darwin-arm64,
@@ -103,7 +108,7 @@ jobs:
           - {
               platform: mac,
               arch: x64,
-              runner: macos-15,
+              runner: macos-26,
               target: dmg,
               rust: x86_64-apple-darwin,
               key: darwin-x64,
@@ -131,7 +136,7 @@ jobs:
       label: ${{ format('{0} {1}', matrix.platform == 'linux' && 'Linux' || matrix.platform, matrix.arch) }}
       platform: ${{ matrix.platform }}
       arch: ${{ matrix.arch }}
-      runner: ${{ inputs.apple_release && matrix.platform == 'mac' && 'macos-15-intel' || matrix.runner }}
+      runner: ${{ inputs.apple_release && matrix.platform == 'mac' && 'macos-26-intel' || matrix.runner }}
       skip_build: ${{ inputs.apple_release != '' && matrix.platform != 'mac' }}
       rust_target: ${{ matrix.rust }}
       resource_key: ${{ matrix.key }}
@@ -147,7 +152,7 @@ jobs:
       relay_url: ${{ needs.bundle.outputs.relay }}
 
   mobile:
-    if: github.repository == 'clyecao/t3code'
+    if: github.repository == 'clyecao/t3code' && inputs.packages != 'desktop'
     strategy:
       fail-fast: false
       matrix:
