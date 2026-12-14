@@ -1,11 +1,11 @@
-const REPO = "pingdotgg/t3code";
+import { RELEASES_API_URL, RELEASES_URL } from "@t3tools/shared/releaseUrls";
 
-export const RELEASES_URL = `https://github.com/${REPO}/releases`;
-export const NIGHTLY_RELEASES_URL = `${RELEASES_URL}?q=nightly&expanded=true`;
+export { RELEASES_URL };
+export { NIGHTLY_RELEASES_URL } from "@t3tools/shared/releaseUrls";
 
-const LATEST_API_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
+const LATEST_API_URL = `${RELEASES_API_URL}/latest`;
 // GitHub's latest endpoint excludes prereleases; the newest nightly comes from the ordered release list.
-const LIST_API_URL = `https://api.github.com/repos/${REPO}/releases?per_page=10`;
+const LIST_API_URL = `${RELEASES_API_URL}?per_page=10`;
 
 export type ReleaseChannel = "stable" | "nightly";
 
@@ -29,7 +29,7 @@ export interface Release {
 }
 
 function cacheKey(channel: ReleaseChannel) {
-  return `t3code-${channel}-release`;
+  return `${RELEASES_URL}-${channel}`;
 }
 
 async function fetchJson<T>(url: string): Promise<T> {

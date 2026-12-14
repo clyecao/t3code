@@ -56,19 +56,26 @@ it.effect("authenticates each release page until the requested channel is found"
     const httpClient = HttpClient.make((request) => {
       const url = new URL(request.url);
       assert.equal(url.origin, "https://api.github.com");
-      assert.equal(url.pathname, "/repos/pingdotgg/t3code/releases");
       assert.equal(request.headers.accept, "application/vnd.github+json");
       assert.equal(request.headers.authorization, "Bearer gh-token");
+      if (url.pathname === "/repos/clyecao/t3code/releases/latest") {
+        return Effect.succeed(
+          HttpClientResponse.fromWeb(request, Response.json({ tag_name: "v1.2.3" })),
+        );
+      }
+      assert.equal(url.pathname, "/repos/clyecao/t3code/releases");
       const page = url.searchParams.get("page") ?? "";
       pages.push(page);
-      const tag_name = page === "1" ? "v1.2.4-preview.20260101.1" : "v1.2.3";
+      const tag_name = page === "1" ? "v1.2.4-preview.20260101.1" : "v1.2.4-nightly.20260101.2";
       return Effect.succeed(HttpClientResponse.fromWeb(request, Response.json([{ tag_name }])));
     });
-    const version = yield* resolveNewestVersion("stable").pipe(
-      Effect.provideService(HostProcess.Environment, { GH_TOKEN: "gh-token" }),
-      Effect.provideService(HttpClient.HttpClient, httpClient),
-    );
-    assert.equal(version, "1.2.3");
+    const resolve = (channel: "stable" | "nightly") =>
+      resolveNewestVersion(channel).pipe(
+        Effect.provideService(HostProcess.Environment, { GH_TOKEN: "gh-token" }),
+        Effect.provideService(HttpClient.HttpClient, httpClient),
+      );
+    assert.equal(yield* resolve("stable"), "1.2.3");
+    assert.equal(yield* resolve("nightly"), "1.2.4-nightly.20260101.2");
     assert.deepStrictEqual(pages, ["1", "2"]);
   }),
 );
@@ -566,34 +573,34 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
     stdoutInvalidUtf8: false,
     stderrInvalidUtf8: false,
   });
-  const blockedReason = "This database has migrations that t3@0.1.8 does not know: 79_example.";
+  const blockedReason = "This database has migrations that t3@0.0.45 does not know: 79_example.";
 
   it.effect.each([
     {
       name: "installs an older target that accepts this database",
-      targetVersion: "0.1.8",
+      targetVersion: "0.0.45",
       launcherProtocol: 3,
       preflight: preflightOutput(
-        JSON.stringify({ status: "ready", version: "0.1.8", launcherProtocol: 3 }),
+        JSON.stringify({ status: "ready", version: "0.0.45", launcherProtocol: 3 }),
       ),
       failure: undefined,
     },
     {
       name: "refuses an older target the database is too new for",
-      targetVersion: "0.1.8",
+      targetVersion: "0.0.45",
       launcherProtocol: 3,
       preflight: preflightOutput(
-        JSON.stringify({ status: "blocked", version: "0.1.8", reason: blockedReason }),
+        JSON.stringify({ status: "blocked", version: "0.0.45", reason: blockedReason }),
       ),
       failure: blockedReason,
     },
     {
       name: "refuses an older target too old to check the database",
-      targetVersion: "0.1.8",
+      targetVersion: "0.0.45",
       launcherProtocol: 3,
       preflight: preflightOutput("", 1),
       failure:
-        "t3@0.1.8 could not confirm it supports this database (its check exited with code 1), so t3 did not switch to it.",
+        "t3@0.0.45 could not confirm it supports this database (its check exited with code 1), so t3 did not switch to it.",
     },
     {
       // Newer builds keep accepting the current launcher protocol, which may drop 3.

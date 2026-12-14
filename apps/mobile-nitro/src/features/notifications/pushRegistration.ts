@@ -172,7 +172,8 @@ async function registerOnce(overrideLiveActivities?: boolean): Promise<boolean> 
         label: build.deviceName.trim() || "Android device",
         platform: "android",
         androidApiLevel: Number.isFinite(parsedMajor) ? Math.max(parsedMajor, 24) : 26,
-        ...(build.version ? { appVersion: build.version } : {}),
+        // Match the mobile client’s hash-only push payload compatibility version.
+        appVersion: "2.5.0+c4code",
         bundleId: build.bundleId,
         ...(pushToken ? { pushToken } : {}),
         preferences: {
@@ -417,7 +418,7 @@ export function armLiveActivityForLocalWork(input: {
       const nowIso = new Date().toISOString();
       const props = {
         text: agentActivityText(1, m),
-        title: "T3 Code",
+        title: "c4code",
         subtitle: m(msg("Agent work in progress")),
         activeCount: 1,
         updatedAt: nowIso,

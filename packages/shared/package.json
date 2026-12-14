@@ -540,6 +540,10 @@
       "types": "./src/hostClassification.ts",
       "import": "./src/hostClassification.ts"
     },
+    "./releaseUrls": {
+      "types": "./src/releaseUrls.ts",
+      "import": "./src/releaseUrls.ts"
+    },
     "./cliRelease": {
       "types": "./src/cliRelease.ts",
       "import": "./src/cliRelease.ts"

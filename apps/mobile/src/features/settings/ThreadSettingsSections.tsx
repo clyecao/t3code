@@ -373,7 +373,7 @@ const AGENT_FEEDBACK_CHOICES: ReadonlyArray<{
     mode: "auto",
     label: msg("Automatic"),
     description: msg(
-      "Agents also save reports about T3 Code problems automatically on the connected computer.",
+      "Agents also save reports about c4code problems automatically on the connected computer.",
     ),
   },
 ];

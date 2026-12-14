@@ -1,10 +1,15 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import {
+  LATEST_RELEASE_URL,
+  NIGHTLY_RELEASES_URL,
+  RELEASES_API_URL,
+  RELEASES_URL,
+} from "./releaseUrls.ts";
 import { compareSemverVersions } from "./semver.ts";
 
-const CLI_RELEASE_REPOSITORY = "pingdotgg/t3code";
-export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
+export const CLI_RELEASES_PAGE_URL = RELEASES_URL;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 export const CLI_RELEASE_BASE_URL_ENV = "T3CODE_RELEASE_BASE_URL";
 
@@ -42,7 +47,7 @@ export function cliArchiveFileName(version: string, platformKey: CliArchivePlatf
   return `t3-${version}-${platformKey}.${platformKey.startsWith("win32") ? "zip" : "tar.gz"}`;
 }
 
-const CLI_RELEASE_DEFAULT_BASE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases/download`;
+const CLI_RELEASE_DEFAULT_BASE_URL = `${RELEASES_URL}/download`;
 
 export function cliReleaseDownloadBaseUrl(
   version: string,
@@ -104,9 +109,7 @@ export function desktopUpdateChannelOf(version: string): "latest" | "nightly" {
 }
 
 export function desktopDownloadPage(channel: "latest" | "nightly"): string {
-  return channel === "nightly"
-    ? "https://t3.codes/download?channel=nightly"
-    : "https://t3.codes/download";
+  return channel === "nightly" ? NIGHTLY_RELEASES_URL : LATEST_RELEASE_URL;
 }
 
 /**
@@ -139,7 +142,7 @@ export function acceptsTrackSwitchRelease(
 
 /** Page until the channel matches; nightlies can push preview/stable releases past the first page. */
 export function cliReleaseIndexPageUrl(page: number): string {
-  return `https://api.github.com/repos/${CLI_RELEASE_REPOSITORY}/releases?per_page=100&page=${page}`;
+  return `${RELEASES_API_URL}?per_page=100&page=${page}`;
 }
 
 /** Draft assets are not publicly downloadable; include them only when authenticated. */

@@ -9,6 +9,7 @@ import {
   updateFeedFileName,
   type CliReleaseChannel,
 } from "@t3tools/shared/cliRelease";
+import { RELEASE_REPOSITORY, RELEASES_API_URL } from "@t3tools/shared/releaseUrls";
 import { fromYaml } from "@t3tools/shared/schemaYaml";
 import * as Console from "effect/Console";
 import * as Duration from "effect/Duration";
@@ -63,13 +64,12 @@ export class CliUpdateError extends Schema.TaggedError<CliUpdateError>()("CliUpd
   }
 }
 
-const ReleaseIndex = Schema.Array(
-  Schema.Struct({
-    tag_name: Schema.String,
-    draft: Schema.optional(Schema.Boolean),
-  }),
-);
-const decodeReleaseIndex = Schema.decodeUnknownEffect(Schema.fromJsonString(ReleaseIndex));
+const Release = Schema.Struct({
+  tag_name: Schema.String,
+  draft: Schema.optional(Schema.Boolean),
+});
+const decodeRelease = Schema.decodeUnknownEffect(Schema.fromJsonString(Release));
+const decodeReleaseIndex = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(Release)));
 
 const RELEASE_INDEX_TIMEOUT = Duration.seconds(30);
 const RELEASE_INDEX_MAX_PAGES = 10;
@@ -112,7 +112,8 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
   const environment = yield* HostProcess.Environment;
   const githubToken = resolveGithubToken(explicitGithubToken, environment);
   for (let page = 1; page <= RELEASE_INDEX_MAX_PAGES; page += 1) {
-    const request = HttpClientRequest.get(cliReleaseIndexPageUrl(page)).pipe(
+    const url = channel === "stable" ? `${RELEASES_API_URL}/latest` : cliReleaseIndexPageUrl(page);
+    const request = HttpClientRequest.get(url).pipe(
       HttpClientRequest.setHeader("Accept", "application/vnd.github+json"),
     );
     const authenticatedRequest =
@@ -141,7 +142,11 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
         orElse: () => Effect.fail(new CliUpdateError({ reason: "Timed out listing t3 releases." })),
       }),
     );
-    const releases = yield* decodeReleaseIndex(body).pipe(
+    const releases = yield* (
+      channel === "stable"
+        ? decodeRelease(body).pipe(Effect.map((release) => [release]))
+        : decodeReleaseIndex(body)
+    ).pipe(
       Effect.mapError(
         (cause) =>
           new CliUpdateError({ reason: "The t3 release index had an unexpected shape.", cause }),
@@ -151,7 +156,7 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
       includeDrafts: channel === "preview" && githubToken !== undefined,
     });
     if (version !== undefined) return version;
-    if (releases.length === 0) break;
+    if (channel === "stable" || releases.length === 0) break;
   }
   if (channel === "preview") {
     const command = retryCommand ?? buildAuthenticatedUpdateCommand({ channel: "preview" });
@@ -159,7 +164,7 @@ export const resolveNewestVersion = Effect.fn("cli.update.resolve_newest")(funct
       reason:
         githubToken === undefined
           ? `No published preview release was found. If it's behind auth, run \`${command}\`.`
-          : "No preview release was found. Make sure your GitHub token has access to pingdotgg/t3code.",
+          : `No preview release was found. Make sure your GitHub token has access to ${RELEASE_REPOSITORY}.`,
     });
   }
   return yield* new CliUpdateError({ reason: `No published ${channel} release was found.` });
@@ -566,8 +571,8 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       : executableCurrent
         ? `Updating the background service ${serviceVersion ?? "(unknown version)"} -> ${targetVersion} (${targetChannel}).`
         : alreadyOnDisk
-          ? "Switching T3 Code"
-          : "Updating T3 Code",
+          ? "Switching c4code"
+          : "Updating c4code",
     executableCurrent
       ? ""
       : `${currentVersion} → ${targetVersion}${targetChannel === "stable" ? "" : ` (${targetChannel})`}`,
@@ -666,7 +671,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
       }
       return Effect.fail(
         new CliUpdateError({
-          reason: `No release archive was found for t3@${targetVersion}. Make sure the release exists and your GitHub token has access to pingdotgg/t3code.`,
+          reason: `No release archive was found for t3@${targetVersion}. Make sure the release exists and your GitHub token has access to ${RELEASE_REPOSITORY}.`,
         }),
       );
     }),
@@ -721,7 +726,7 @@ export const runUpdate = Effect.fn("cli.update.run")(function* (input: {
     });
   }
 
-  progress.success(`Installed T3 Code ${targetVersion}`);
+  progress.success(`Installed c4code ${targetVersion}`);
   if (Option.isSome(repointed)) {
     yield* Console.log("  Run t3 to get started.\n");
   } else {

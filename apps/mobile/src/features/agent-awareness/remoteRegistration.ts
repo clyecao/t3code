@@ -547,7 +547,7 @@ function armAgentAwarenessLiveActivityForLocalWorkNow(input: {
     const activity = startAgentLiveActivity(
       {
         text: agentActivityText(1, m),
-        title: "T3 Code",
+        title: "c4code",
         subtitle: m(msg("Agent work in progress")),
         activeCount: 1,
         updatedAt: nowIso,
@@ -774,7 +774,8 @@ const registerDevice = Effect.fn("remoteRegistration.registerDevice")(function* 
                 notificationPermissionGranted: pushTokenRegistration.notificationPermissionGranted,
               }
             : { platform: "ios" as const, iosMajorVersion: iosMajorVersion() }),
-          appVersion: Constants.expoConfig?.version,
+          // The relay uses the upstream Android client version to decide if it may omit the raw account ID.
+          appVersion: Platform.OS === "android" ? "2.5.0+c4code" : Constants.expoConfig?.version,
           ...(bundleId ? { bundleId } : {}),
           ...(Platform.OS === "ios"
             ? { apsEnvironment: resolveApsEnvironment(Constants.expoConfig?.extra?.appVariant) }

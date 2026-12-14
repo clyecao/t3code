@@ -1,0 +1,200 @@
+name: c4code packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  bundle:
+    if: github.repository == 'clyecao/t3code'
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.config.outputs.version }}
+      clerk: ${{ steps.config.outputs.T3CODE_CLERK_PUBLISHABLE_KEY }}
+      jwt: ${{ steps.config.outputs.T3CODE_CLERK_JWT_TEMPLATE }}
+      oauth: ${{ steps.config.outputs.T3CODE_CLERK_CLI_OAUTH_CLIENT_ID }}
+      relay: ${{ steps.config.outputs.T3CODE_RELAY_URL }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
+      - id: config
+        run: |
+          version="$(jq -r .version apps/desktop/package.json)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          grep -E '^T3CODE_(CLERK_PUBLISHABLE_KEY|CLERK_JWT_TEMPLATE|CLERK_CLI_OAUTH_CLIENT_ID|RELAY_URL)=' .env.example | tee -a "$GITHUB_OUTPUT" >> "$GITHUB_ENV"
+          node scripts/update-release-package-versions.ts "$version"
+      - name: Build desktop, server and web
+        env:
+          T3CODE_RELEASE_CHANNEL: stable
+          NODE_OPTIONS: --max-old-space-size=8192
+        run: |
+          vp run build:desktop:bundle
+          cp apps/server/dist/client/.vite/manifest.json apps/server/dist/client/vite-manifest.release.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: js-bundle
+          path: |
+            apps/server/dist
+            apps/desktop/dist-electron
+          if-no-files-found: error
+      - name: Collect web client and versioned CLI launcher
+        env:
+          VERSION: ${{ steps.config.outputs.version }}
+        run: |
+          mkdir release-files
+          node scripts/build-npm-launcher.ts --version "$VERSION"
+          cp npm-packages/t3/package.json release-files/t3-release.json
+          cp npm-packages/t3.tgz release-files/t3.tgz
+          tar -czf "release-files/c4code-$VERSION-web.tar.gz" -C apps/server/dist/client .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: release-files
+          path: release-files
+          if-no-files-found: error
+
+  desktop:
+    needs: bundle
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {
+              platform: linux,
+              arch: x64,
+              runner: ubuntu-24.04,
+              target: AppImage,
+              rust: x86_64-unknown-linux-gnu,
+              key: linux-x64,
+            }
+          - {
+              platform: linux,
+              arch: arm64,
+              runner: ubuntu-24.04-arm,
+              target: AppImage,
+              rust: aarch64-unknown-linux-gnu,
+              key: linux-arm64,
+            }
+          - {
+              platform: mac,
+              arch: arm64,
+              runner: macos-15,
+              target: dmg,
+              rust: aarch64-apple-darwin,
+              key: darwin-arm64,
+            }
+          - {
+              platform: mac,
+              arch: x64,
+              runner: macos-15,
+              target: dmg,
+              rust: x86_64-apple-darwin,
+              key: darwin-x64,
+            }
+          - {
+              platform: win,
+              arch: x64,
+              runner: ubuntu-24.04,
+              target: nsis,
+              rust: x86_64-pc-windows-msvc,
+              key: win32-x64,
+              verify: windows-2025,
+            }
+          - {
+              platform: win,
+              arch: arm64,
+              runner: ubuntu-24.04,
+              target: nsis,
+              rust: aarch64-pc-windows-msvc,
+              key: win32-arm64,
+              verify: windows-11-arm,
+            }
+    uses: ./.github/workflows/release-desktop.yml
+    with:
+      label: ${{ format('{0} {1}', matrix.platform == 'linux' && 'Linux' || matrix.platform, matrix.arch) }}
+      platform: ${{ matrix.platform }}
+      arch: ${{ matrix.arch }}
+      runner: ${{ matrix.runner }}
+      rust_target: ${{ matrix.rust }}
+      resource_key: ${{ matrix.key }}
+      target: ${{ matrix.target }}
+      verify_runner: ${{ matrix.verify || '' }}
+      cli_archive: ${{ matrix.key != 'darwin-x64' }}
+      version: ${{ needs.bundle.outputs.version }}
+      ref: ${{ github.sha }}
+      release_channel: stable
+      clerk_publishable_key: ${{ needs.bundle.outputs.clerk }}
+      clerk_jwt_template: ${{ needs.bundle.outputs.jwt }}
+      clerk_cli_oauth_client_id: ${{ needs.bundle.outputs.oauth }}
+      relay_url: ${{ needs.bundle.outputs.relay }}
+
+  mobile:
+    if: github.repository == 'clyecao/t3code'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: android, runner: ubuntu-24.04 }
+          - { os: ios, runner: macos-26 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      APP_VARIANT: production
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_NO_GIT_STATUS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/setup-ci-deps
+        with:
+          install-args: --filter=@t3tools/mobile... --filter=@t3tools/scripts...
+      - name: Prepare native project
+        working-directory: apps/mobile
+        run: |
+          grep -E '^T3CODE_(CLERK_PUBLISHABLE_KEY|CLERK_JWT_TEMPLATE|CLERK_CLI_OAUTH_CLIENT_ID|RELAY_URL)=' ../../.env.example > ../../.env
+          echo "T3CODE_MOBILE_VERSION=$(jq -r .version ../desktop/package.json)" >> "$GITHUB_ENV"
+          NODE_ENV=production node_modules/.bin/expo prebuild --platform "${{ matrix.os }}" --no-install
+      - name: Assemble Android for local signing
+        if: matrix.os == 'android'
+        working-directory: apps/mobile/android
+        env:
+          NODE_ENV: production
+        run: |
+          sed -i '/^        release {/,/^        }/s/signingConfig signingConfigs.debug/signingConfig null/' app/build.gradle
+          ./gradlew :app:assembleRelease --no-daemon --max-workers=3 -PreactNativeArchitectures=arm64-v8a
+          mkdir -p ../../../out
+          cp app/build/outputs/apk/release/*unsigned.apk "../../../out/c4code-$T3CODE_MOBILE_VERSION-android-arm64-unsigned.apk"
+      - name: Build unsigned iPhone and iPad app
+        if: matrix.os == 'ios'
+        working-directory: apps/mobile/ios
+        env:
+          NODE_ENV: production
+          COCOAPODS_DISABLE_STATS: "true"
+        run: |
+          pod install
+          workspace=$(find . -maxdepth 1 -name '*.xcworkspace' -print -quit)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > "$RUNNER_TEMP/xcode.log" || { grep -C3 'error:' "$RUNNER_TEMP/xcode.log" | tail -100; exit 1; }
+          mkdir -p Payload ../../../out
+          cp -R "$RUNNER_TEMP"/build/Build/Products/Release-iphoneos/*.app Payload/
+          ditto -c -k --keepParent Payload "../../../out/c4code-$T3CODE_MOBILE_VERSION-ios-unsigned.ipa"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: mobile-${{ matrix.os }}
+          path: out
+          if-no-files-found: error
