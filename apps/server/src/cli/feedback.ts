@@ -126,7 +126,7 @@ export const feedbackCommand = Command.make("feedback", {
   ),
 }).pipe(
   Command.withDescription(
-    "Save feedback about T3 Code on this machine. Requires Automatic in Settings > Labs > Agent feedback. To review a report first, ask your agent in a thread.",
+    "Save feedback about c4code on this machine. Requires Automatic in Settings > Labs > Agent feedback. To review a report first, ask your agent in a thread.",
   ),
   Command.withHandler(({ baseDir, kind, subject, expected, actual, workaround }) =>
     withThreadTools(
